@@ -33,7 +33,8 @@ const ADS_PHONE_LABEL = process.env.NEXT_PUBLIC_GOOGLE_ADS_PHONE_LABEL
 const ADS_LEAD_LABEL = process.env.NEXT_PUBLIC_GOOGLE_ADS_LEAD_LABEL
 
 function adsConversion(label: string | undefined) {
-  if (ADS_ID && label) emit('conversion', { send_to: `${ADS_ID}/${label}` })
+  if (ADS_ID && label)
+    emit('conversion', { send_to: `${ADS_ID}/${label}`, transport_type: 'beacon' })
 }
 
 function emit(event: string, params: Record<string, unknown>) {

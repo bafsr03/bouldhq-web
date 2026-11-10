@@ -10,6 +10,7 @@ import MobileCtaBar from '@/components/MobileCtaBar'
 import SiteAnimations from '@/components/SiteAnimations'
 import JsonLd from '@/components/JsonLd'
 import MetaPixel from '@/components/MetaPixel'
+import MicrosoftClarity from '@/components/MicrosoftClarity'
 import GoogleTag from '@/components/GoogleTag'
 import UtmCapture from '@/components/UtmCapture'
 import { graph, organizationSchema, websiteSchema } from '@/lib/schema'
@@ -149,6 +150,9 @@ export default function RootLayout({
         />
         {process.env.NEXT_PUBLIC_META_PIXEL_ID && (
           <MetaPixel pixelId={process.env.NEXT_PUBLIC_META_PIXEL_ID} />
+        )}
+        {process.env.NEXT_PUBLIC_CLARITY_ID && (
+          <MicrosoftClarity projectId={process.env.NEXT_PUBLIC_CLARITY_ID} />
         )}
       </body>
     </html>
