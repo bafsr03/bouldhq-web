@@ -752,9 +752,10 @@ a.bould-mini-card:hover {
 .bould-lead-form .bould-contact__submit {
   margin-top: 1rem;
 }
-.bould-lead-form__turnstile {
+/* Invisible (appearance: interaction-only) until Cloudflare asks for a tick. */
+.bould-lead-form__turnstile.is-shown {
   margin-bottom: 1.6rem;
-  min-height: 65px; /* the widget's height, so the button doesn't jump when it loads */
+  min-height: 65px; /* the widget's height */
 }
 .bould-contact__success-text p + p {
   margin-top: 1rem;

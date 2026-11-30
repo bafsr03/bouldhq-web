@@ -7,9 +7,9 @@ import {
 import { leadForSheet, leadSheetConfigured, postToLeadSheet } from '@/lib/leadSheet'
 import { bouldLeadsConfigured, sendToBouldLeads } from '@/lib/bouldleads'
 import { sendText, smsConfigured, QUOTE_TEXT } from '@/lib/sms'
-import { verifyTurnstile } from '@/lib/turnstile'
+import { turnstileEnabled, verifyTurnstile } from '@/lib/turnstile'
 import { utmLine } from '@/lib/utm'
-import { LEGAL_NAME } from '@/lib/site'
+import { LEGAL_NAME, PHONE_DISPLAY } from '@/lib/site'
 
 /**
  * Lead intake for the ranking check, contact, results-page callback, and
@@ -84,7 +84,7 @@ export async function GET() {
     configured: Boolean(RESEND_KEY && TO),
     sheet: leadSheetConfigured(),
     bouldleads: bouldLeadsConfigured(),
-    turnstile: Boolean(process.env.TURNSTILE_SECRET_KEY),
+    turnstile: turnstileEnabled(),
     sms: smsConfigured(),
   })
 }
@@ -112,8 +112,13 @@ export async function POST(request: Request) {
       request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null
     ))
   if (!human) {
+    // A real person can land here too (the check timed out, or a blocker ate
+    // the widget), so give them a way through that doesn't need the form.
     return NextResponse.json(
-      { ok: false, error: 'Please complete the "verify you are human" check and send again.' },
+      {
+        ok: false,
+        error: `We couldn't confirm you're not a bot. Please send it again, or call us at ${PHONE_DISPLAY}.`,
+      },
       { status: 422 }
     )
   }

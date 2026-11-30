@@ -51,8 +51,13 @@ function loadTurnstile(): Promise<Turnstile | undefined> {
  *
  * When NEXT_PUBLIC_TURNSTILE_SITE_KEY is set, a Cloudflare Turnstile widget is
  * rendered above the button. It adds its token to the form as
- * `cf-turnstile-response`, which the API route verifies.
+ * `cf-turnstile-response`, which the API route verifies (lib/turnstile.ts).
+ * It stays invisible unless Cloudflare wants the visitor to tick a box, so
+ * nearly everyone just fills the form in; a paid ad click shouldn't meet a
+ * puzzle. The check runs while they type, and a submit that beats it waits
+ * for the token rather than bouncing off the server.
  */
+const TOKEN_WAIT_MS = 10_000
 export default function LeadForm({
   source,
   fields,
@@ -80,6 +85,9 @@ export default function LeadForm({
   const successRef = useRef<HTMLDivElement>(null)
   const turnstileRef = useRef<HTMLDivElement>(null)
   const widgetId = useRef<string | null>(null)
+  const token = useRef('')
+  const tokenWaiters = useRef<Array<(token: string) => void>>([])
+  const [challengeShown, setChallengeShown] = useState(false)
 
   useEffect(() => {
     if (!TURNSTILE_SITE_KEY || !turnstileRef.current) return
@@ -87,14 +95,41 @@ export default function LeadForm({
     const el = turnstileRef.current
     loadTurnstile().then((t) => {
       if (cancelled || !t) return
-      widgetId.current = t.render(el, { sitekey: TURNSTILE_SITE_KEY, theme: 'light', size: 'flexible' })
+      widgetId.current = t.render(el, {
+        sitekey: TURNSTILE_SITE_KEY,
+        // Shows up in Cloudflare's analytics per form.
+        action: source,
+        theme: 'light',
+        size: 'flexible',
+        appearance: 'interaction-only',
+        callback: (value: string) => {
+          token.current = value
+          tokenWaiters.current.splice(0).forEach((resolve) => resolve(value))
+        },
+        'expired-callback': () => {
+          token.current = ''
+        },
+        'error-callback': () => {
+          token.current = ''
+        },
+        'before-interactive-callback': () => setChallengeShown(true),
+      })
     })
     return () => {
       cancelled = true
       if (widgetId.current) window.turnstile?.remove(widgetId.current)
       widgetId.current = null
     }
-  }, [])
+  }, [source])
+
+  /** The current Turnstile token, waiting up to `ms` for one if the check is still running. */
+  function waitForToken(ms: number): Promise<string> {
+    if (token.current) return Promise.resolve(token.current)
+    return new Promise((resolve) => {
+      tokenWaiters.current.push(resolve)
+      setTimeout(() => resolve(token.current), ms)
+    })
+  }
 
   // Move focus to the confirmation so the outcome is announced rather than
   // silently swapped in below the fold.
@@ -121,6 +156,18 @@ export default function LeadForm({
     setErrors({})
     setFormError('')
 
+    if (TURNSTILE_SITE_KEY && widgetId.current) {
+      // Cloudflare is waiting on the visitor's tick, so waiting here would just stall.
+      if (challengeShown && !token.current) {
+        setFormError('Please tick the "Verify you are human" box above the button, then send again.')
+        setState('error')
+        return
+      }
+      payload['cf-turnstile-response'] = await waitForToken(TOKEN_WAIT_MS)
+    }
+    // No widget at all (script blocked, or keys not set): send anyway. The
+    // server decides, and its refusal gives the visitor our phone number.
+
     try {
       const res = await fetch('/api/lead', {
         method: 'POST',
@@ -135,6 +182,7 @@ export default function LeadForm({
 
       if (!json.ok) {
         // A Turnstile token is single-use: get a fresh one for the retry.
+        token.current = ''
         if (widgetId.current) window.turnstile?.reset(widgetId.current)
         setErrors(json.fields ?? {})
         setFormError(json.error ?? 'Something went wrong. Please try again.')
@@ -142,6 +190,9 @@ export default function LeadForm({
         return
       }
 
+      // The success message replaces the form: take the widget out while its box still exists.
+      if (widgetId.current) window.turnstile?.remove(widgetId.current)
+      widgetId.current = null
       trackLeadSubmit(source)
       setState('done')
     } catch {
@@ -268,7 +319,12 @@ export default function LeadForm({
         })}
       </div>
 
-      {TURNSTILE_SITE_KEY && <div className="bould-lead-form__turnstile" ref={turnstileRef} />}
+      {TURNSTILE_SITE_KEY && (
+        <div
+          className={`bould-lead-form__turnstile${challengeShown ? ' is-shown' : ''}`}
+          ref={turnstileRef}
+        />
+      )}
 
       {note && <p className="bould-contact__disclaimer">{note}</p>}
 

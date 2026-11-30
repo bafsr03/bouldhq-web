@@ -95,11 +95,16 @@ export function validateLead(input: Partial<LeadPayload>): {
  * hidden from humans and must stay empty, and a minimum time on the form. Bots
  * fill every field and submit instantly. When either trips we return success to
  * the client and drop the lead — telling a bot why it failed only helps it.
+ *
+ * The timer is required, not just checked when present. LeadForm always sends
+ * it; a script posting JSON straight to /api/lead used to skip both checks by
+ * leaving it out (and the honeypot with it). Cloudflare Turnstile
+ * (lib/turnstile.ts) is the real gate; this is the free first filter.
  */
 const MIN_FILL_MS = 2_000
 
 export function looksAutomated(input: Partial<LeadPayload>): boolean {
   if (input.company_website_confirm) return true
-  if (typeof input.elapsedMs === 'number' && input.elapsedMs < MIN_FILL_MS) return true
+  if (typeof input.elapsedMs !== 'number' || input.elapsedMs < MIN_FILL_MS) return true
   return false
 }

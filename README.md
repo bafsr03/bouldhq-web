@@ -198,6 +198,21 @@ Every lead and prospect ends up in one Google Sheet, so the salesperson works fr
 - **Inbound:** `/api/lead` emails the lead (Resend). Ranking-check requests are also saved in BouldLeads tagged "Site request", where the top-3 check runs, when `BOULDLEADS_URL` and `BOULDLEADS_SECRET` are set; without them they still reach email and the sheet. If `LEAD_SHEET_WEBHOOK_URL` and `LEAD_SHEET_SECRET` are set, it also appends the lead to the sheet's **Inbound** tab. The sheet's Apps Script then sends an instant CALL NOW alert by email and optionally by text. Setup: `integrations/lead-sheet/README.md`.
 - **Outbound:** `npm run prospect` scores Wasatch Front service businesses on the 20-point audit in `lib/content/audit.ts` (the site no longer shows it; `/visibility-audit` is now the ranking-check request form), and upserts a ranked call list into the **Prospects** tab. Setup and columns: `scripts/prospect/README.md`. How to work the list: `scripts/prospect/PLAYBOOK.md`.
 
+## Analytics and ad tracking
+
+One Google tag (`components/GoogleTag.tsx`) carries GA4 and Google Ads. Every event is sent from `lib/track.ts`, and only after the thing happened: form events wait until `/api/lead` has accepted the lead.
+
+| When | GA4 event | Google Ads conversion |
+|---|---|---|
+| Any `tel:` link tapped (header, sticky bar, menu, footer, page buttons) | `phone_click` | **Phone tap** (`…_PHONE_LABEL`) |
+| Any lead form accepted | `generate_lead` (`lead_source`) | — |
+| Either quote form on `/web-design-minnesota` accepted | `generate_lead` | **MN quote form** (`…_LEAD_LABEL`) |
+| `/contact` form accepted | `contact_form_submit` | via GA4 "Contact Us" |
+
+- **GA4 "Contact Us"** was a rule on the `/contact` page view (event `ads_conversion_Contact_Us_1`), so it counted visits, not submits. Point it at `contact_form_submit`: GA4 → Admin → Events → **Create event** → `ads_conversion_Contact_Us_1` → change the condition from `page_view` + `/contact` to `event_name` equals `contact_form_submit`. Keeping the name keeps the Google Ads import working. If the rule isn't listed there, mark `contact_form_submit` as a key event, import it into Google Ads, and remove the old "Contact Us" action.
+- **Testing without bothering anyone:** submit with an `@example.com` email. `/api/lead` treats it as a probe (no email, text, sheet or BouldLeads entry) but the page still fires its conversion, so Google Tag Assistant shows the real thing. Ads only counts conversions from ad clicks, so a test hit never shows up as a conversion in the account.
+- **Cloudflare Turnstile** guards every lead form once both keys are set (`lib/turnstile.ts`; one of the two alone counts as off). Create the widget in Cloudflare → Turnstile: hostnames `bouldhq.com` and `www.bouldhq.com`, mode **Managed**. Then `vercel env add NEXT_PUBLIC_TURNSTILE_SITE_KEY production`, `vercel env add TURNSTILE_SECRET_KEY production`, and redeploy (the site key is baked in at build time). `GET /api/lead` reports `"turnstile": true` once it is live. Probes skip the check so `scripts/verify.sh` keeps working.
+
 ## Rules this codebase holds itself to
 
 These come from the brief and are worth keeping when adding pages.
