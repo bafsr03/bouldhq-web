@@ -57,11 +57,21 @@ export function trackContactClick(method: 'phone' | 'email', location: string) {
 /**
  * `source` identifies which form produced the lead: ranking check, contact,
  * results-page callback. Also the Meta Pixel "Lead" event the ads optimize for.
+ *
+ * Called only after /api/lead has accepted the submission, so nothing here can
+ * fire on a page load, a failed validation, or a blocked bot.
  */
 export function trackLeadSubmit(source: string, extra: Record<string, unknown> = {}) {
   emit('generate_lead', { lead_source: source, ...extra })
   // Only the Minnesota landing page's form counts as an ad conversion.
   if (source === 'minnesota-quote') adsConversion(ADS_LEAD_LABEL)
+  /*
+    GA4's "Contact Us" key event. It used to be a GA4 rule on the /contact
+    page_view (event `ads_conversion_Contact_Us_1`), so every visit counted as a
+    conversion even with no form sent. This event is the real submit; the rule
+    in GA4 has to be pointed at it (README, "Analytics").
+  */
+  if (source === 'contact') emit('contact_form_submit', { lead_source: source })
   try {
     window.fbq?.('track', 'Lead', { content_name: source })
   } catch {

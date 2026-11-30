@@ -376,6 +376,25 @@ hp=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/api/lead" \
   -d '{"source":"contact","name":"Bot","business":"B","email":"b@e.com","company_website_confirm":"x","elapsedMs":9000}')
 [ "$hp" = "200" ] && pass "honeypot accepted-and-dropped (200)" || fail "honeypot returned $hp"
 
+# A script posting JSON straight to the API, without the form's timer, is
+# dropped silently: still a 200, but without the "probe" flag a probe that got
+# through would carry.
+notimer=$(curl -s -X POST "$BASE/api/lead" \
+  -H 'Content-Type: application/json' \
+  -d '{"source":"contact","name":"Verify","business":"Verify Co","email":"verify@example.com"}')
+if printf '%s' "$notimer" | grep -q '"probe":true'; then
+  fail "a lead without the form timer got through"
+else
+  pass "a lead without the form timer is dropped"
+fi
+
+# Cloudflare Turnstile, the bot check on every lead form. Needs both keys.
+if curl -s "$BASE/api/lead" | grep -q '"turnstile":true'; then
+  pass "Turnstile is on"
+else
+  printf '  \033[33m·\033[0m Turnstile off (set NEXT_PUBLIC_TURNSTILE_SITE_KEY + TURNSTILE_SECRET_KEY, then redeploy)\n'
+fi
+
 # A site can look perfectly healthy while filing every lead to a log nobody
 # reads. On production that is a silent revenue leak, so it fails the run;
 # locally and on previews it is the expected state and only warrants a note.
