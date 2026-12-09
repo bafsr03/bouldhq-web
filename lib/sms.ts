@@ -48,3 +48,19 @@ export async function sendText(phone: string, body: string): Promise<{ ok: true 
     return { ok: false, error: err instanceof Error ? err.message : String(err) }
   }
 }
+
+/**
+ * Jake's own "new lead" text, for every form. Speed to lead depends on the owner
+ * seeing a lead within minutes, and an email can sit unread. Needs the Twilio
+ * vars above plus LEAD_ALERT_PHONE (the number to alert); off until both exist.
+ */
+const ALERT_PHONE = process.env.LEAD_ALERT_PHONE
+
+export function leadAlertConfigured(): boolean {
+  return smsConfigured() && Boolean(ALERT_PHONE)
+}
+
+export function sendLeadAlert(summary: string) {
+  if (!ALERT_PHONE) return Promise.resolve({ ok: false as const, error: 'LEAD_ALERT_PHONE not set' })
+  return sendText(ALERT_PHONE, summary.slice(0, 320))
+}

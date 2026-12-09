@@ -6,10 +6,11 @@ import {
 } from '@/lib/leads'
 import { leadForSheet, leadSheetConfigured, postToLeadSheet } from '@/lib/leadSheet'
 import { bouldLeadsConfigured, sendToBouldLeads } from '@/lib/bouldleads'
-import { sendText, smsConfigured, QUOTE_TEXT } from '@/lib/sms'
+import { leadAlertConfigured, sendLeadAlert, sendText, smsConfigured, QUOTE_TEXT } from '@/lib/sms'
+import { autoReplyEnabled, sendAutoReply } from '@/lib/autoReply'
 import { turnstileEnabled, verifyTurnstile } from '@/lib/turnstile'
 import { utmLine } from '@/lib/utm'
-import { LEGAL_NAME, PHONE_DISPLAY } from '@/lib/site'
+import { BOOKING_URL, LEGAL_NAME, PHONE_DISPLAY } from '@/lib/site'
 
 /**
  * Lead intake for the ranking check, contact, results-page callback, and
@@ -28,7 +29,11 @@ export const dynamic = 'force-dynamic'
 // Ranking-check requests wait for BouldLeads to run the Google check (see lib/bouldleads.ts).
 export const maxDuration = 30
 
-const TO = process.env.LEAD_TO_EMAIL
+/** Comma-separated, so every lead reaches both owners (Jake and Brian) at once. */
+const TO = (process.env.LEAD_TO_EMAIL ?? '')
+  .split(',')
+  .map((a) => a.trim())
+  .filter(Boolean)
 const RESEND_KEY = process.env.RESEND_API_KEY
 
 function renderLead(lead: LeadPayload): string {
@@ -80,12 +85,16 @@ function subjectFor(lead: LeadPayload): string {
 export async function GET() {
   return NextResponse.json({
     ok: true,
-    delivery: RESEND_KEY && TO ? 'email' : 'log-only',
-    configured: Boolean(RESEND_KEY && TO),
+    delivery: RESEND_KEY && TO.length ? 'email' : 'log-only',
+    configured: Boolean(RESEND_KEY && TO.length),
+    recipients: TO.length,
     sheet: leadSheetConfigured(),
     bouldleads: bouldLeadsConfigured(),
     turnstile: turnstileEnabled(),
     sms: smsConfigured(),
+    alert: leadAlertConfigured(),
+    autoReply: autoReplyEnabled(),
+    booking: Boolean(BOOKING_URL),
   })
 }
 
@@ -176,13 +185,17 @@ export async function POST(request: Request) {
   */
   const leads =
     bouldLeadsConfigured() &&
-    (lead.source === 'ranking-check' || lead.source === 'check-callback' || lead.source === 'minnesota-quote')
+    (lead.source === 'ranking-check' ||
+      lead.source === 'check-callback' ||
+      lead.source === 'minnesota-quote' ||
+      // Contact leads too, so every inbound lead sits in one call list with its follow-ups.
+      lead.source === 'contact')
       ? sendToBouldLeads(lead).then((r) => {
           if (!r.ok) console.error('[lead] BouldLeads intake failed:', r.error)
         })
       : Promise.resolve()
 
-  if (RESEND_KEY && TO) {
+  if (RESEND_KEY && TO.length) {
     try {
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
@@ -192,7 +205,7 @@ export async function POST(request: Request) {
         },
         body: JSON.stringify({
           from: `${LEGAL_NAME} <leads@bouldhq.com>`,
-          to: [TO],
+          to: TO,
           ...(lead.email ? { reply_to: lead.email } : {}),
           subject: subjectFor(lead),
           text,
@@ -227,7 +240,23 @@ export async function POST(request: Request) {
         })
       : Promise.resolve()
 
-  await Promise.all([sheet, leads, sms])
+  // The lead's own "we got it" email, with the booking link (lib/autoReply.ts).
+  const reply = lead.email
+    ? sendAutoReply(lead).then((r) => {
+        if (!r.ok && r.error !== 'Auto-reply off') console.error('[lead] auto-reply failed:', r.error)
+      })
+    : Promise.resolve()
+
+  // Jake's phone buzzes for every lead, not just Minnesota ones.
+  const alert = leadAlertConfigured()
+    ? sendLeadAlert(
+        `New Bould lead (${lead.source}): ${lead.name}, ${lead.business || 'no business'}${lead.phone ? `, ${lead.phone}` : ''}${lead.city ? `, ${lead.city}` : ''}. Call within 5 min.`
+      ).then((r) => {
+        if (!r.ok) console.error('[lead] owner alert failed:', r.error)
+      })
+    : Promise.resolve()
+
+  await Promise.all([sheet, leads, sms, reply, alert])
 
   return NextResponse.json({ ok: true })
 }
