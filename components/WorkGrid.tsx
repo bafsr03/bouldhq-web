@@ -38,7 +38,6 @@ export default function WorkGrid({ projects }: { projects: readonly Project[] })
     <ul className="bould-project-grid">
       {projects.map((p) => {
         const internal = hasCaseStudy(p.slug)
-        const offline = !internal && p.offline
         const href = internal ? `/work/${p.slug}` : p.liveUrl
 
         const inner = (
@@ -69,7 +68,7 @@ export default function WorkGrid({ projects }: { projects: readonly Project[] })
               <span className="bould-project-card__year">{p.year}</span>
             </span>
 
-            {!offline && <span className="bould-project-card__cta">
+            <span className="bould-project-card__cta">
               {internal ? 'Read the case study' : 'Visit the site'}
               <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
                 <path
@@ -80,7 +79,7 @@ export default function WorkGrid({ projects }: { projects: readonly Project[] })
                   strokeLinejoin="round"
                 />
               </svg>
-            </span>}
+            </span>
           </>
         )
 
@@ -90,8 +89,6 @@ export default function WorkGrid({ projects }: { projects: readonly Project[] })
               <Link href={href} className="bould-project-card">
                 {inner}
               </Link>
-            ) : offline ? (
-              <div className="bould-project-card">{inner}</div>
             ) : (
               <a
                 href={href}

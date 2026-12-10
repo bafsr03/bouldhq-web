@@ -24,11 +24,6 @@ export type Project = {
    * public/logos/README.md for how to add the rest.
    */
   logo?: string
-  /**
-   * The client's own site is down, so the card drops its link rather than send
-   * a prospect to Shopify's "Store unavailable". Remove it when the site is back.
-   */
-  offline?: boolean
 }
 
 export const PROJECTS: Project[] = [
@@ -55,16 +50,15 @@ export const PROJECTS: Project[] = [
       'Permanent lighting and solar care. A rebuilt site, now working on where they show up on Google.',
   },
   {
-    slug: 'joon-distribution',
-    name: 'Joon Distribution',
-    category: 'Shopify + 3D product visuals',
+    slug: 'lsg-general-contractor',
+    name: 'LSG General Contractor',
+    category: 'Web design + local SEO',
     year: '2026',
-    segment: 'ecommerce',
-    liveUrl: 'https://joondistro.com/',
-    logo: '/logos/joon-distribution.png',
-    offline: true, // HTTP 402, Shopify store frozen, Dec 9, 2026
+    segment: 'local',
+    liveUrl: 'https://lsggeneralcontractor.com/',
+    logo: '/logos/lsg-general-contractor.png',
     blurb:
-      'Wholesale buyers who needed to inspect products closely before committing.',
+      'Concrete, landscaping and remodeling out of Eagle Mountain. One site that covers every trade the crew does.',
   },
   {
     slug: 'dummiez',
@@ -107,17 +101,6 @@ export const PROJECTS: Project[] = [
     liveUrl: 'https://aviosupply.co/',
     logo: '/logos/avion.png',
     blurb: 'Custom development in a category with unusual compliance constraints.',
-  },
-  {
-    slug: 'rosn-by-os',
-    name: "ROSN by O's",
-    category: 'Custom Shopify build',
-    year: '2026',
-    segment: 'ecommerce',
-    liveUrl: 'https://os-supply.com/',
-    logo: '/logos/rosn-by-os.png',
-    offline: true, // HTTP 402, Shopify store frozen, Dec 9, 2026
-    blurb: 'A brand-first storefront built from the ground up.',
   },
 ]
 

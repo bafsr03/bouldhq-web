@@ -246,19 +246,14 @@ These come from the brief and are worth keeping when adding pages.
   `BOULDLEADS_URL` / `BOULDLEADS_SECRET` wait for BouldLeads' top-3 deploy;
   until then `/check/` links do not exist and checks are run by hand.
 - **Confirm which stores are on Shopify Plus.** Everything now says "Shopify",
-  per Jake's answer. If Joon, Dummiez, Adophies, or Run it Back turns out to be
+  per Jake's answer. If Dummiez, Adophies, or Run it Back turns out to be
   on the Plus plan, change that one project's `category` in
   `lib/content/work.ts`.
-- **ROSN by O's logo** has a black plate baked into the artwork; needs a
-  transparent PNG from the client. See `public/logos/README.md`.
-- **Metrics for Joon, Dummiez, and Adophies**, pending client permission. Their
+- **Metrics for Dummiez and Adophies**, pending client permission. Their
   case studies are written and parked in `ARCHIVED_CASE_STUDIES`; moving an
   entry back into `CASE_STUDIES` republishes the page, the route, and the
   sitemap entry in one edit, and the temporary redirect in `next.config.ts`
   should come out at the same time.
-- **Joon's portfolio card** stays up pending Jake's confirmation with Subhan. If
-  the answer is no, delete the entry from `PROJECTS` — `PROJECT_COUNT`, both
-  headings, and the sitemap follow automatically.
 - **Setup fee.** Both plans say "quoted per project"; fill `setup` in
   `lib/content/pricing.ts` once it is set.
 - **PageSpeed on mobile** for Home and the Rubio case study, target 90+. If the

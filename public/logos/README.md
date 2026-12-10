@@ -8,18 +8,15 @@ deliberate fallback, not a bug — but a real logo is always better.
 
 ## Current state
 
-All eight present.
+All present.
 
 **JCK Approved was removed** (September 2026): the storefront is permanently
 down, so the card came off Home, Work, and the ecommerce page along with its
 logo. If it ever comes back, add the project to `PROJECTS` and re-fetch the
 logo with the `curl` in the next section.
 
-**ROSN by O's** is the one worth replacing when possible. Its logo is gold on a
-baked-in black rectangle, which shows as a visible box against the card. Every
-other logo is transparent. The fix is to ask the client for a transparent PNG —
-not to paint over it here, and not to lighten the card, because half the set is
-white-on-transparent and needs the dark plate.
+**Joon Distribution and ROSN by O's were removed** (December 2026): both Shopify
+stores are frozen. Their logos are in git history if either store comes back.
 
 ## Adding or replacing one
 
