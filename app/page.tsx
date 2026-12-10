@@ -305,7 +305,7 @@ export default function HomePage() {
             {PROJECT_COUNT} sites, and the stories behind them.
           </h2>
           {/*
-            All nine, not a slice. The heading above states the number, and a
+            Every project, not a slice. The heading above states the number, and a
             heading that says nine over a grid of six is the same self-
             contradiction the brief called out on the old site, where "7+ Brands
             Launched" sat above "5+ Brands Launched" on one page. If this ever
