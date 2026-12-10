@@ -21,17 +21,24 @@ export function autoReplyEnabled(): boolean {
   return Boolean(RESEND_KEY) && process.env.AUTO_REPLY !== 'off'
 }
 
+/**
+ * The first name, only if it looks like one.
+ *
+ * Nothing else the visitor typed goes into this email. Anyone can put someone
+ * else's address in the form, so echoing free text back would let a spammer
+ * send their own words to a stranger from bouldhq.com.
+ */
 function firstName(name: string): string {
-  return name.trim().split(/\s+/)[0] || 'there'
+  const first = name.trim().split(/\s+/)[0] ?? ''
+  return /^\p{L}[\p{L}'’-]{0,24}$/u.test(first) ? first : 'there'
 }
 
+/** Matches what each form's own success screen promises. */
 function nextStep(lead: LeadPayload): string {
   if (lead.source === 'ranking-check') {
-    return `We're running your ranking check now: where ${lead.business} shows up on Google next to the top 3 ${lead.industry ? `${lead.industry} businesses` : 'businesses'} near ${lead.city ?? 'you'}. Jake will reach out within one business day to walk you through it.`
+    return "We'll check where you show up on Google Maps against the top 3 businesses near you, and Jake will call you within one business day with what we find."
   }
-  if (lead.source === 'minnesota-quote') {
-    return `Jake will call you shortly to talk through what ${lead.business} needs.`
-  }
+  if (lead.source === 'minnesota-quote') return 'Jake will call you within one business day.'
   return 'We read every message ourselves, and Jake or Brian will reply within one business day.'
 }
 
@@ -41,14 +48,13 @@ export function renderAutoReply(lead: LeadPayload): { subject: string; text: str
     lines.push('Rather pick a time yourself? Book a free 15-minute call here:', BOOKING_URL, '')
   }
   lines.push(
-    `Want to talk now? Call or text ${PHONE_DISPLAY}.`,
+    `Want to talk now? Call ${PHONE_DISPLAY}.`,
     '',
     'Jake Knudsen',
     `${LEGAL_NAME} · Websites for local businesses`,
     `${PHONE_DISPLAY} · bouldhq.com`
   )
-  const subject =
-    lead.source === 'ranking-check' ? 'Your free ranking check is on its way' : `We got your request, ${firstName(lead.name)}`
+  const subject = lead.source === 'ranking-check' ? 'We got your ranking check request' : 'We got your request'
   return { subject, text: lines.join('\n') }
 }
 

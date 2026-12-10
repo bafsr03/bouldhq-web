@@ -201,6 +201,7 @@ export const FOOTER_NAV = [
     links: [
       { href: '/web-design-west-jordan', label: 'West Jordan (home base)' },
       { href: '/web-design-utah-county', label: 'Utah County' },
+      { href: '/web-design-texas', label: 'Texas' },
       { href: '/web-design-minnesota', label: 'Minnesota' },
     ],
   },

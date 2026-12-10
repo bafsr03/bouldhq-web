@@ -241,7 +241,8 @@ export async function POST(request: Request) {
       : Promise.resolve()
 
   // The lead's own "we got it" email, with the booking link (lib/autoReply.ts).
-  const reply = lead.email
+  // A callback never has its email checked, so it gets a call, not an email.
+  const reply = lead.email && lead.source !== 'check-callback'
     ? sendAutoReply(lead).then((r) => {
         if (!r.ok && r.error !== 'Auto-reply off') console.error('[lead] auto-reply failed:', r.error)
       })

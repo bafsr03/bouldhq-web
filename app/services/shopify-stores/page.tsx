@@ -82,15 +82,7 @@ export default function ShopifyStoresPage() {
             storefront — rotatable, loading progressively so the page still
             opens fast on a phone, and falling back to normal imagery on devices
             that cannot render them. We have done it for{' '}
-            <a
-              href="https://joondistro.com/"
-              className="bould-inline-link bould-inline-link--tap"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Joon Distribution
-            </a>{' '}
-            and{' '}
+            Joon Distribution and{' '}
             <a
               href="https://www.dummiez.co/"
               className="bould-inline-link bould-inline-link--tap"
