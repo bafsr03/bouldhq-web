@@ -78,3 +78,8 @@ export function trackLeadSubmit(source: string, extra: Record<string, unknown> =
     /* analytics must never break a submit */
   }
 }
+
+/** A lead opened the booking page from a form's success screen. Not an Ads conversion: the lead already counted. */
+export function trackBookingClick(source: string) {
+  emit('booking_click', { lead_source: source })
+}

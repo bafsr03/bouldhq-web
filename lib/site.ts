@@ -83,6 +83,14 @@ export const IN_PERSON_AREA = 'the Wasatch Front'
 
 export const GBP_URL = process.env.NEXT_PUBLIC_GBP_URL ?? ''
 
+/**
+ * Self-serve booking page for a 15-minute call (Google Calendar appointment
+ * schedule or Cal.com). Every lead's auto-reply and every form's success screen
+ * offers it, and /book redirects to it. Unset, nothing renders and /book falls
+ * back to /contact, the same opt-in pattern as GBP_URL.
+ */
+export const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL ?? ''
+
 /** Opens Bould Inc's listing on Google Maps with the Reviews tab showing. */
 export const GOOGLE_REVIEWS_URL =
   'https://www.google.com/maps/place/Bould+Inc/@40.5479741,-111.9499725,10z/data=!4m8!3m7!1s0x87528fe527d633ad:0x744a2c83d265f064!8m2!3d40.547974!4d-111.9499726!9m1!1b1!16s%2Fg%2F11zdvqvmjq'
@@ -193,6 +201,7 @@ export const FOOTER_NAV = [
     links: [
       { href: '/web-design-west-jordan', label: 'West Jordan (home base)' },
       { href: '/web-design-utah-county', label: 'Utah County' },
+      { href: '/web-design-texas', label: 'Texas' },
       { href: '/web-design-minnesota', label: 'Minnesota' },
     ],
   },

@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { LeadPayload, LeadSource } from '@/lib/leads'
 import type { Field } from '@/lib/formFields'
-import { trackLeadSubmit } from '@/lib/track'
+import { trackBookingClick, trackLeadSubmit } from '@/lib/track'
+import { BOOKING_URL } from '@/lib/site'
 import { readUtm } from '@/lib/utm'
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
@@ -213,6 +214,19 @@ export default function LeadForm({
       >
         <p className="bould-contact__success-title">{successTitle}</p>
         <div className="bould-contact__success-text">{successBody}</div>
+        {BOOKING_URL && (
+          <p className="bould-contact__success-text">
+            <a
+              href={BOOKING_URL}
+              target="_blank"
+              rel="noopener"
+              className="bould-btn bould-btn--primary"
+              onClick={() => trackBookingClick(source)}
+            >
+              Pick a time for a 15-minute call
+            </a>
+          </p>
+        )}
       </div>
     )
   }

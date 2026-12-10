@@ -24,6 +24,11 @@ export type Project = {
    * public/logos/README.md for how to add the rest.
    */
   logo?: string
+  /**
+   * The client's own site is down, so the card drops its link rather than send
+   * a prospect to Shopify's "Store unavailable". Remove it when the site is back.
+   */
+  offline?: boolean
 }
 
 export const PROJECTS: Project[] = [
@@ -47,7 +52,7 @@ export const PROJECTS: Project[] = [
     liveUrl: 'https://kilowashutah.com',
     logo: '/logos/kilowash.png',
     blurb:
-      'Exterior cleaning and lighting. A rebuilt site, now working on where they show up on Google.',
+      'Permanent lighting and solar care. A rebuilt site, now working on where they show up on Google.',
   },
   {
     slug: 'joon-distribution',
@@ -57,6 +62,7 @@ export const PROJECTS: Project[] = [
     segment: 'ecommerce',
     liveUrl: 'https://joondistro.com/',
     logo: '/logos/joon-distribution.png',
+    offline: true, // HTTP 402, Shopify store frozen, Dec 9, 2026
     blurb:
       'Wholesale buyers who needed to inspect products closely before committing.',
   },
@@ -110,6 +116,7 @@ export const PROJECTS: Project[] = [
     segment: 'ecommerce',
     liveUrl: 'https://os-supply.com/',
     logo: '/logos/rosn-by-os.png',
+    offline: true, // HTTP 402, Shopify store frozen, Dec 9, 2026
     blurb: 'A brand-first storefront built from the ground up.',
   },
 ]
